@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Визитка 90×50 мм</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&family=Montserrat:wght@600;700&family=PT+Sans:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <h1>Конструктор визитки</h1>
+      <span class="size-tag">90 × 50 мм</span>
+    </div>
+    <div class="header-buttons">
+      <button type="button" id="savePngBtn" class="btn btn-light">Скачать PNG (300 DPI)</button>
+      <button type="button" id="savePdfBtn" class="btn btn-blue">Скачать PDF (90 × 50 мм)</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <aside class="controls">
+      <section class="block">
+        <h2>Текст на визитке</h2>
+        <div class="row">
+          <label for="inpName">Имя и фамилия</label>
+          <input type="text" id="inpName" value="Алексей Смирнов" maxlength="40" />
+        </div>
+        <div class="row">
+          <label for="inpRole">Должность или занятие</label>
+          <input type="text" id="inpRole" value="Графический и UI/UX дизайнер" maxlength="50" />
+        </div>
+        <div class="row">
+          <label for="inpCompany">Компания</label>
+          <input type="text" id="inpCompany" value="STUDIO FORMA" maxlength="35" />
+        </div>
+        <div class="row">
+          <label for="inpPhone">Телефон</label>
+          <input type="text" id="inpPhone" value="+7 (999) 123-45-67" maxlength="25" />
+        </div>
+        <div class="row">
+          <label for="inpEmail">Почта</label>
+          <input type="text" id="inpEmail" value="a.smirnov@studioforma.ru" maxlength="40" />
+        </div>
+        <div class="row">
+          <label for="inpSocial">Соцсеть или сайт</label>
+          <input type="text" id="inpSocial" value="t.me/smirnov_design" maxlength="40" />
+        </div>
+        <div class="row">
+          <label for="inpSlogan">Подпись на обороте</label>
+          <input type="text" id="inpSlogan" value="Дизайн-системы • Брендинг • Цифровые продукты" maxlength="60" />
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Логотип</h2>
+        <div class="row">
+          <label for="selLogo">Готовый знак</label>
+          <select id="selLogo">
+            <option value="mono">Квадрат с буквой</option>
+            <option value="hex">Шестиугольник</option>
+            <option value="ring">Круг с линией</option>
+            <option value="off">Без логотипа</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="fileLogo">Свой логотип (SVG, PNG, JPG)</label>
+          <input type="file" id="fileLogo" accept="image/png,image/jpeg,image/svg+xml" />
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Шрифты</h2>
+        <div class="row">
+          <label for="selFonts">Пара шрифтов</label>
+          <select id="selFonts">
+            <option value="pair1">Montserrat + Inter</option>
+            <option value="pair2">Lora + PT Sans</option>
+            <option value="pair3">Inter + Roboto</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Цвета</h2>
+        <div class="themes">
+          <button type="button" class="theme-btn active" data-bg="#ffffff" data-fg="#182230" data-acc="#1d4ed8">
+            <span class="dot" style="background:#ffffff;border:1px solid #cbd5e1"></span>
+            <span class="dot" style="background:#182230"></span>
+            <span class="dot" style="background:#1d4ed8"></span>
+            Классика
+          </button>
+          <button type="button" class="theme-btn" data-bg="#f8f6f2" data-fg="#231f20" data-acc="#8c5a32">
+            <span class="dot" style="background:#f8f6f2;border:1px solid #d6cfc7"></span>
+            <span class="dot" style="background:#231f20"></span>
+            <span class="dot" style="background:#8c5a32"></span>
+            Тёплый песок
+          </button>
+          <button type="button" class="theme-btn" data-bg="#16212e" data-fg="#f8fafc" data-acc="#38bdf8">
+            <span class="dot" style="background:#16212e"></span>
+            <span class="dot" style="background:#f8fafc"></span>
+            <span class="dot" style="background:#38bdf8"></span>
+            Графит
+          </button>
+          <button type="button" class="theme-btn" data-bg="#f3f6f4" data-fg="#172b22" data-acc="#2b6e4d">
+            <span class="dot" style="background:#f3f6f4;border:1px solid #cbd5e1"></span>
+            <span class="dot" style="background:#172b22"></span>
+            <span class="dot" style="background:#2b6e4d"></span>
+            Шалфей
+          </button>
+        </div>
+        <div class="pickers">
+          <label>Фон <input type="color" id="pickBg" value="#ffffff" /></label>
+          <label>Текст <input type="color" id="pickFg" value="#182230" /></label>
+          <label>Акцент <input type="color" id="pickAcc" value="#1d4ed8" /></label>
+        </div>
+        <div class="contrast-box" id="contrastBox">Контраст текста и фона: 15.8:1 (Отлично)</div>
+      </section>
+
+      <section class="block">
+        <h2>Вид и детали</h2>
+        <div class="row">
+          <label for="selLayout">Расположение</label>
+          <select id="selLayout">
+            <option value="left">Слева</option>
+            <option value="center">По центру</option>
+            <option value="cols">В два столбца</option>
+          </select>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="chkFrame" checked /> Тонкая рамка</label>
+          <label><input type="checkbox" id="chkLine" checked /> Разделительная линия</label>
+          <label><input type="checkbox" id="chkShadow" /> Лёгкая тень у логотипа</label>
+          <label><input type="checkbox" id="chkSafe" checked /> Поле безопасности 4 мм</label>
+        </div>
+      </section>
+    </aside>
+
+    <section class="preview-area">
+      <div class="preview-bar">
+        <div class="tabs">
+          <button type="button" class="tab active" data-side="both">Обе стороны</button>
+          <button type="button" class="tab" data-side="front">Лицевая</button>
+          <button type="button" class="tab" data-side="back">Оборотная</button>
+        </div>
+        <span class="hint">Элементы можно двигать мышкой</span>
+        <button type="button" id="resetPosBtn" class="btn btn-light btn-sm">Сбросить позиции</button>
+      </div>
+
+      <div class="cards-wrap">
+        <div class="card-box" id="boxFront">
+          <span class="card-label">Лицевая сторона (90 × 50 мм)</span>
+          <div class="card mode-left has-frame has-line" id="frontCard">
+            <div class="safe-box"><span>4 мм</span></div>
+            <div class="card-content">
+              <div class="card-top">
+                <div class="logo-slot" id="frontLogo"></div>
+                <div class="company-txt" id="outCompany">STUDIO FORMA</div>
+              </div>
+              <div class="card-main">
+                <div class="name-txt" id="outName">Алексей Смирнов</div>
+                <div class="role-txt" id="outRole">Графический и UI/UX дизайнер</div>
+                <div class="line-sep"></div>
+                <div class="info-txt" id="outPhone">+7 (999) 123-45-67</div>
+                <div class="info-txt" id="outEmail">a.smirnov@studioforma.ru</div>
+                <div class="info-txt" id="outSocial">t.me/smirnov_design</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box" id="boxBack">
+          <span class="card-label">Оборотная сторона (90 × 50 мм)</span>
+          <div class="card back-card has-frame" id="backCard">
+            <div class="safe-box"><span>4 мм</span></div>
+            <div class="card-content back-content">
+              <div class="logo-slot logo-big" id="backLogo"></div>
+              <div class="back-company-txt" id="outBackCompany">STUDIO FORMA</div>
+              <div class="back-sep"></div>
+              <div class="slogan-txt" id="outSlogan">Дизайн-системы • Брендинг • Цифровые продукты</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
