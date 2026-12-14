@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const themeBtns = document.querySelectorAll('.theme-btn');
 
   let userLogoUrl = null;
+  let drawingActive = false;
 
   const signs = {
     mono: `
@@ -188,8 +189,107 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Стили рамок
+  const selFrameStyle = byId('selFrameStyle');
+  const frameClasses = ['frame-simple', 'frame-double', 'frame-corners', 'frame-dashed', 'frame-none'];
+
+  function syncFrameStyle() {
+    const val = selFrameStyle.value;
+    [frontCard, backCard].forEach((card) => {
+      card.classList.remove(...frameClasses);
+      card.classList.add(`frame-${val}`);
+    });
+  }
+
+  selFrameStyle.addEventListener('change', syncFrameStyle);
+
+  // Рисование рамки от руки на холсте
+  const drawModeBtn = byId('drawModeBtn');
+  const clearDrawBtn = byId('clearDrawBtn');
+  const penWidth = byId('penWidth');
+  const penWidthVal = byId('penWidthVal');
+  const modeHint = byId('modeHint');
+  const canvases = [byId('frontCanvas'), byId('backCanvas')];
+
+  penWidth.addEventListener('input', () => {
+    penWidthVal.textContent = penWidth.value;
+  });
+
+  drawModeBtn.addEventListener('click', () => {
+    drawingActive = !drawingActive;
+    drawModeBtn.classList.toggle('btn-active', drawingActive);
+    drawModeBtn.textContent = drawingActive ? 'Готово (выйти из кисти)' : 'Нарисовать рамку';
+    modeHint.textContent = drawingActive
+      ? 'Режим кисти: проведите мышкой по карточке, чтобы нарисовать рамку'
+      : 'Элементы можно двигать мышкой';
+
+    [frontCard, backCard].forEach((card) => {
+      card.classList.toggle('drawing-mode', drawingActive);
+    });
+  });
+
+  clearDrawBtn.addEventListener('click', () => {
+    canvases.forEach((cvs) => {
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+    });
+  });
+
+  canvases.forEach((cvs) => {
+    const ctx = cvs.getContext('2d');
+    let painting = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function getPos(e) {
+      const rect = cvs.getBoundingClientRect();
+      const scaleX = cvs.width / rect.width;
+      const scaleY = cvs.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    cvs.addEventListener('pointerdown', (e) => {
+      if (!drawingActive) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      painting = true;
+      cvs.setPointerCapture(e.pointerId);
+      const pt = getPos(e);
+      lastX = pt.x;
+      lastY = pt.y;
+    });
+
+    cvs.addEventListener('pointermove', (e) => {
+      if (!painting || !drawingActive) return;
+      const pt = getPos(e);
+      ctx.strokeStyle = pickAcc.value;
+      ctx.lineWidth = Number(penWidth.value);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+      lastX = pt.x;
+      lastY = pt.y;
+    });
+
+    const stopPaint = (e) => {
+      if (!painting) return;
+      painting = false;
+      if (cvs.hasPointerCapture(e.pointerId)) {
+        cvs.releasePointerCapture(e.pointerId);
+      }
+    };
+
+    cvs.addEventListener('pointerup', stopPaint);
+    cvs.addEventListener('pointercancel', stopPaint);
+  });
+
   const selLayout = byId('selLayout');
-  const chkFrame = byId('chkFrame');
   const chkLine = byId('chkLine');
   const chkShadow = byId('chkShadow');
   const chkSafe = byId('chkSafe');
@@ -208,11 +308,6 @@ document.addEventListener('DOMContentLoaded', () => {
     frontCard.classList.remove('mode-left', 'mode-center', 'mode-cols');
     frontCard.classList.add(`mode-${selLayout.value}`);
     resetPositions();
-  });
-
-  chkFrame.addEventListener('change', () => {
-    frontCard.classList.toggle('has-frame', chkFrame.checked);
-    backCard.classList.toggle('has-frame', chkFrame.checked);
   });
 
   chkLine.addEventListener('change', () => {
@@ -285,6 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let baseY = 0;
 
       el.addEventListener('pointerdown', (e) => {
+        if (drawingActive) return;
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         e.preventDefault();
         e.stopPropagation();
@@ -300,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       el.addEventListener('pointermove', (e) => {
-        if (!moving) return;
+        if (!moving || drawingActive) return;
 
         const card = el.closest('.card');
         const rect = card.getBoundingClientRect();
@@ -364,6 +460,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function renderCard(card) {
     const hadGuides = chkSafe.checked;
+    const wasDrawing = drawingActive;
+
+    if (wasDrawing) {
+      drawModeBtn.click();
+    }
+
     card.classList.add('saving');
     if (hadGuides) {
       frontCard.classList.remove('show-safe');
@@ -420,6 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   syncTexts();
   refreshColors();
+  syncFrameStyle();
   syncSafeGuides();
   enableDrag();
 });

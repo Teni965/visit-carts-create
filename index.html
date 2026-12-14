@@ -123,6 +123,28 @@
       </section>
 
       <section class="block">
+        <h2>Рамки и рисование</h2>
+        <div class="row">
+          <label for="selFrameStyle">Стиль рамки</label>
+          <select id="selFrameStyle">
+            <option value="simple">Тонкая классическая</option>
+            <option value="double">Двойная элегантная</option>
+            <option value="corners">Акцентные уголки</option>
+            <option value="dashed">Аккуратный пунктир</option>
+            <option value="none">Без готовой рамки</option>
+          </select>
+        </div>
+        <div class="draw-tools">
+          <button type="button" id="drawModeBtn" class="btn btn-light btn-sm">Нарисовать рамку</button>
+          <button type="button" id="clearDrawBtn" class="btn btn-light btn-sm">Очистить рисунок</button>
+        </div>
+        <div class="row" style="margin-top: 8px;">
+          <label for="penWidth">Толщина кисти: <span id="penWidthVal">2</span> px</label>
+          <input type="range" id="penWidth" min="1" max="6" value="2" />
+        </div>
+      </section>
+
+      <section class="block">
         <h2>Вид и детали</h2>
         <div class="row">
           <label for="selLayout">Расположение</label>
@@ -133,7 +155,6 @@
           </select>
         </div>
         <div class="checks">
-          <label><input type="checkbox" id="chkFrame" checked /> Тонкая рамка</label>
           <label><input type="checkbox" id="chkLine" checked /> Разделительная линия</label>
           <label><input type="checkbox" id="chkShadow" /> Лёгкая тень у логотипа</label>
           <label><input type="checkbox" id="chkSafe" checked /> Поле безопасности 4 мм</label>
@@ -148,15 +169,20 @@
           <button type="button" class="tab" data-side="front">Лицевая</button>
           <button type="button" class="tab" data-side="back">Оборотная</button>
         </div>
-        <span class="hint">Элементы можно двигать мышкой</span>
+        <span class="hint" id="modeHint">Элементы можно двигать мышкой</span>
         <button type="button" id="resetPosBtn" class="btn btn-light btn-sm">Сбросить позиции</button>
       </div>
 
       <div class="cards-wrap">
         <div class="card-box" id="boxFront">
           <span class="card-label">Лицевая сторона (90 × 50 мм)</span>
-          <div class="card mode-left has-frame has-line" id="frontCard">
+          <div class="card mode-left frame-simple has-line" id="frontCard">
             <div class="safe-box"><span>4 мм</span></div>
+            <div class="corner-mark tl"></div>
+            <div class="corner-mark tr"></div>
+            <div class="corner-mark bl"></div>
+            <div class="corner-mark br"></div>
+            <canvas class="draw-layer" id="frontCanvas" width="450" height="250"></canvas>
             <div class="card-content">
               <div class="card-top">
                 <div class="logo-slot" id="frontLogo"></div>
@@ -176,13 +202,18 @@
 
         <div class="card-box" id="boxBack">
           <span class="card-label">Оборотная сторона (90 × 50 мм)</span>
-          <div class="card back-card has-frame" id="backCard">
+          <div class="card back-card frame-simple" id="backCard">
             <div class="safe-box"><span>4 мм</span></div>
+            <div class="corner-mark tl"></div>
+            <div class="corner-mark tr"></div>
+            <div class="corner-mark bl"></div>
+            <div class="corner-mark br"></div>
+            <canvas class="draw-layer" id="backCanvas" width="450" height="250"></canvas>
             <div class="card-content back-content">
               <div class="logo-slot logo-big" id="backLogo"></div>
               <div class="back-company-txt" id="outBackCompany">STUDIO FORMA</div>
               <div class="back-sep"></div>
-              <div class="slogan-txt" id="outSlogan">Дизайн-системы • Брендинг • Цифровые продукты</div>
+              <div class="slogan-txt" id="outSlogan">Если не вайб, не делаю</div>
             </div>
           </div>
         </div>

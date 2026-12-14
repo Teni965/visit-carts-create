@@ -77,7 +77,7 @@ body {
 }
 
 .btn-sm {
-  padding: 5px 10px;
+  padding: 6px 10px;
   font-size: 12px;
 }
 
@@ -98,6 +98,12 @@ body {
 
 .btn-light:hover {
   background: #e2e8f0;
+}
+
+.btn-active {
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
 }
 
 .page {
@@ -161,6 +167,16 @@ body {
   font-size: 13px;
   font-family: inherit;
   background: #ffffff;
+}
+
+.draw-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.draw-tools .btn {
+  flex: 1;
 }
 
 .themes {
@@ -341,7 +357,7 @@ body {
   inset: 20px;
   border: 1px dashed rgba(239, 68, 68, 0.65);
   pointer-events: none;
-  z-index: 10;
+  z-index: 15;
   display: none;
 }
 
@@ -360,18 +376,90 @@ body {
   display: block;
 }
 
+/* Стили готовых рамок */
 .card-content {
   width: 100%;
   height: 100%;
   position: relative;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 12px 14px;
 }
 
-.has-frame .card-content {
+.frame-simple .card-content {
   border: 1px solid var(--paper-acc);
+}
+
+.frame-double .card-content {
+  border: 1px solid var(--paper-acc);
+  box-shadow: inset 0 0 0 4px var(--paper-bg), inset 0 0 0 5px var(--paper-acc);
+}
+
+.frame-dashed .card-content {
+  border: 1.5px dashed var(--paper-acc);
+}
+
+.corner-mark {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--paper-acc);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 6;
+  display: none;
+}
+
+.frame-corners .corner-mark {
+  display: block;
+}
+
+.frame-corners .corner-mark.tl {
+  top: 24px;
+  left: 24px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.frame-corners .corner-mark.tr {
+  top: 24px;
+  right: 24px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.frame-corners .corner-mark.bl {
+  bottom: 24px;
+  left: 24px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.frame-corners .corner-mark.br {
+  bottom: 24px;
+  right: 24px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+/* Холст для рисования рамки от руки */
+.draw-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 12;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.card.drawing-mode .draw-layer {
+  pointer-events: auto;
+  cursor: crosshair;
+  z-index: 30;
 }
 
 .card-top {
@@ -528,11 +616,11 @@ body {
   position: relative;
 }
 
-.card:not(.saving) .movable:hover {
+.card:not(.saving):not(.drawing-mode) .movable:hover {
   outline-color: rgba(59, 130, 246, 0.75);
 }
 
-.card:not(.saving) .movable.dragging {
+.card:not(.saving):not(.drawing-mode) .movable.dragging {
   cursor: grabbing;
   outline-color: #2563eb;
   z-index: 20;
